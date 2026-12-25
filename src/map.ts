@@ -52,7 +52,8 @@ export function drawMap(tree: HTMLElement, open: (id: string) => void) {
       el.className = `node ${state}`;
       el.dataset.id = l.id;
       if (!icons.has(l.id)) icons.set(l.id, icon(l));
-      el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${icons.get(l.id)}</svg><span class="what"><b>${l.title}</b>${stars(l.stars)}<span class="maths">${inLetters(rightMath(l).at(-1)!)}</span><span class="say">${say}</span></span>`;
+      // The formula stays off the map until the level is won, because choosing it is the first question.
+      el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${icons.get(l.id)}</svg><span class="what"><b>${l.title}</b>${stars(l.stars)}${pts ? `<span class="maths">${inLetters(rightMath(l).at(-1)!)}</span>` : ''}<span class="say">${say}</span></span>`;
       if (waits.length) el.disabled = true;
       else el.onclick = () => open(l.id);
       list.append(el);

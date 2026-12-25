@@ -2,13 +2,13 @@
 
 **Play it:** https://jameztinkez.github.io/maths-warrior/
 
-A 3D browser game about bending curves with formulas. There are three ways to hit a target,
-each worth more than the one before:
+A 3D browser game about bending curves with formulas. Each level opens by asking which
+formula fits. There are three ways to hit a target, and you can switch between them at any time:
 
-- **Drag (100):** pull the curve in the picture and watch the formula change.
+- **Solve (200):** pick the right formula, then work out the numbers with no curve to help. Levels start here.
 - **Tweak (120):** change any number in the formula and watch the curve change. Any mix that hits the target
   counts, with 60 more for following the preferred line.
-- **Solve (200):** pick the right formula, then work out the numbers with no curve to help.
+- **Drag (100):** pull the curve in the picture and watch the formula change.
 
 Those are the points for a hit within 3 attempts. Within 10 it's half, and after that a quarter.
 There's no limit on attempts.
@@ -32,6 +32,7 @@ Pushing to `main` runs the tests and then publishes the game.
 - `src/formula.ts`: turns one written formula into letters, numbers and an answer.
 - `src/kit.ts` and `src/stage.ts`: the 3D drawing tools, dragging and playback.
 - `src/main.ts`: the formula panel, points and the three ways to play.
+- `src/fit.ts`: the layout for the space there is, including a phone on its side or with its keyboard open.
 - `src/map.ts`: the level tree.
 - `tools/play-all.js`: plays every level in a real browser.
 - `TODO.md`: ideas for later.

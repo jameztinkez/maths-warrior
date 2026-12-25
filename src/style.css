@@ -9,6 +9,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* or an iPhone enlarges the text when it's turned */
 body { font: 400 1rem/1.45 "Lexend", system-ui, sans-serif; overscroll-behavior: none; }
 #app { min-height: 100dvh; background: var(--paper); color: var(--ink); }
 #app[data-screen="map"] .play, #app[data-screen="play"] .map { display: none; }
@@ -30,7 +31,8 @@ button { cursor: pointer; }
 
 /* ---------- map */
 .map {
-  min-height: 100dvh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); padding: clamp(1.25rem, 4vw, 3rem);
+  min-height: 100dvh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); --pad: clamp(1.25rem, 4vw, 3rem);
+  padding: var(--pad) max(var(--pad), env(safe-area-inset-right)) var(--pad) max(var(--pad), env(safe-area-inset-left));
   background-image: linear-gradient(var(--minor) 1px, transparent 1px), linear-gradient(90deg, var(--minor) 1px, transparent 1px);
   background-size: 28px 28px;
 }
@@ -69,7 +71,7 @@ button { cursor: pointer; }
 .node.locked .stars { color: var(--soft); }
 
 /* ---------- play */
-.play { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.play { position: fixed; inset: var(--top, 0px) 0 auto; height: var(--h, 100dvh); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; }
 .bar h2 { font-size: 1.25rem; flex: 1; min-width: 0; }
 .bar .stars { margin-left: .4rem; }
@@ -83,7 +85,7 @@ button { cursor: pointer; }
 .clock { position: absolute; right: 1rem; bottom: .75rem; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--paper); padding: 0 .6rem; border-radius: 8px; pointer-events: none; }
 
 .panel {
-  border-top: 2px solid var(--ink); background: var(--card); padding: .9rem clamp(1rem, 3vw, 2rem) max(1rem, env(safe-area-inset-bottom)); max-height: 58dvh; overflow-y: auto;
+  border-top: 2px solid var(--ink); background: var(--card); padding: .9rem clamp(1rem, 3vw, 2rem) max(1rem, env(safe-area-inset-bottom)); max-height: calc(var(--h, 100dvh) * .58); overflow-y: auto; overscroll-behavior: contain;
   display: grid; gap: .8rem 2.5rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start;
   grid-template-areas: "formula modes" "formula sliders" "formula note" "formula actions"; grid-template-rows: auto auto auto 1fr;
 }
@@ -176,17 +178,33 @@ button { cursor: pointer; }
 .stake { align-self: center; color: var(--soft); font-variant-numeric: tabular-nums; }
 .stake b { color: var(--ink); }
 
-@media (max-width: 759px) {
-  .trunk .nodes { grid-template-columns: minmax(0, 1fr); }
-  .panel { display: flex; flex-direction: column; align-items: stretch; gap: .6rem; max-height: 60dvh; overflow-y: auto; padding-bottom: 0; }
+@media (max-width: 759px) { .trunk .nodes { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phones. main.ts sets these from the space that can be seen: data-compact for phone-sized controls,
+   data-side for a phone on its side, data-typing while the keyboard is up. */
+#app[data-compact] {
+  .bar { padding: .4rem 1rem; }
+  .bar h2 { font-size: 1.1rem; line-height: 1.2; }
+  .panel { display: flex; flex-direction: column; align-items: stretch; gap: .6rem; max-height: calc(var(--h, 100dvh) * .6); padding-bottom: 0; }
   .panel > * { flex-shrink: 0; }
-  .formula { align-self: stretch; }
-  .actions { position: sticky; bottom: 0; background: var(--card); padding: .5rem 0 max(.75rem, env(safe-area-inset-bottom)); }
-  .stake { font-size: .9rem; }
-  .modes button { padding-inline: .4rem; font-size: .9rem; white-space: nowrap; }
-  .modes { order: -1; }
-  .modes button { flex: 1; }
-  .formula { gap: .5rem; }
+  /* What you need next comes first: the formula, what just happened, then the explanations. */
+  .formula:not(.pick) { display: contents; }
+  .modes { order: 1; justify-self: stretch; }
+  .lines, .pick { order: 2; }
+  .note { order: 3; }
+  .sliders { order: 4; grid-template-columns: minmax(0, 1fr); }
+  .sliders.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel[data-way="tweak"] .sliders { order: 3; }
+  .panel[data-way="tweak"] .note { order: 4; }
+  .key { order: 5; }
+  .reading { order: 6; }
+  .actions { order: 7; }
+  .pick { align-self: stretch; }
+  .actions { position: sticky; bottom: 0; margin-top: auto; background: var(--card); padding: .5rem 0 max(.6rem, env(safe-area-inset-bottom)); }
+  .actions:empty { padding-top: 0; }
+  .actions::before { content: ""; position: absolute; inset: -1.2rem 0 100%; background: linear-gradient(transparent, var(--card)); pointer-events: none; }
+  .stake { font-size: .9rem; line-height: 1.25; flex: 1 1 7rem; min-width: 0; }
+  .modes button { flex: 1; padding-inline: .4rem; font-size: .9rem; white-space: nowrap; }
   .maths { font-size: 1.25rem; }
   .line { gap: .25rem .8rem; }
   .letters { min-width: 0; padding: .05rem .45rem; border-left-width: 3px; }
@@ -196,7 +214,30 @@ button { cursor: pointer; }
   .pick button { padding: .3rem .6rem; }
   .pick button .maths { font-size: 1.2rem; }
   .sliders label { grid-template-columns: 11.5rem minmax(0, 1fr); font-size: .85rem; gap: .4rem; }
+  .sliders.many label { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .sliders input[type="range"] { touch-action: pan-y; }
   .note { min-height: 0; font-size: .95rem; }
   .mission { font-size: 1rem; }
+  /* An iPhone zooms in on any box with smaller text than this. */
+  .numbers input, .calc input { font-size: max(16px, 1em); }
+}
+#app[data-side] {
+  .play { grid-template: "bar panel" auto "view panel" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .bar { grid-area: bar; gap: .6rem; padding-left: max(1rem, env(safe-area-inset-left)); }
+  .bar h2 { font-size: 1rem; }
+  .bar .stars { display: block; margin: 0; }
+  .view { grid-area: view; }
+  .panel { grid-area: panel; max-height: none; border-top: 0; border-left: 2px solid var(--ink); padding: .6rem max(1rem, env(safe-area-inset-right)) 0 1rem; }
+  .mission { font-size: .95rem; }
+}
+#app[data-typing] {
+  .bar, .modes { display: none; }
+  .mission { font-size: .9rem; line-height: 1.2; }
+  .panel { padding-top: .5rem; gap: .4rem; }
+  .actions { padding-block: .35rem; }
+}
+#app[data-typing]:not([data-side]) {
+  .play { grid-template-rows: minmax(0, 1fr) auto; } /* the bar is hidden */
+  .panel { max-height: calc(var(--h, 100dvh) * .66); }
 }
 @media (prefers-reduced-motion: reduce) { .node svg { transition: none; } }

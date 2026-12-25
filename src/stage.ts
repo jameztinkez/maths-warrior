@@ -256,6 +256,13 @@ export class Stage {
       this.controls.update();
       this.controls.enabled = on;
     }
+    this.render();
+  }
+
+  private render() {
+    const el = this.canvas.parentElement!;
+    this.camera.updateMatrixWorld();
+    this.kit.thin(this.camera, el.clientWidth, el.clientHeight);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -288,11 +295,11 @@ export class Stage {
   // ------------------------------------------------------------ camera
 
   /** Move back along viewDir until the whole box is on screen, whatever the screen's shape. */
-  private fit(box: THREE.Box3) {
+  private fit(box: THREE.Box3, from = this.viewDir) {
     this.shown.copy(box);
     const cam = this.camera.clone();
     const target = box.getCenter(new THREE.Vector3());
-    const dir = this.viewDir.clone().normalize();
+    const dir = from.clone().normalize();
     const corners: THREE.Vector3[] = [];
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
     let lo = 5, hi = 500;
@@ -343,12 +350,16 @@ export class Stage {
     const words = el.querySelector<HTMLElement>('.mission');
     const top = Math.min(h * 0.45, words ? words.offsetTop + words.offsetHeight : 0);
     this.tall = h / (h - top);
+    const before = this.camera.aspect;
     this.camera.aspect = w / (h - top);
     this.camera.setViewOffset(w, h - top, 0, -top, w, h);
     this.camera.updateProjectionMatrix();
     if (!this.level) return;
-    this.fit(this.shown.clone());
-    if (this.autoCam && !this.playing) { this.camera.position.copy(this.goalPos); this.controls.target.copy(this.goalTarget); }
+    // Someone who has turned the picture keeps their angle, but turning the phone still has to fit it all in.
+    const turned = Math.abs(Math.log(this.camera.aspect / before)) > 0.25;
+    this.fit(this.shown.clone(), this.autoCam ? undefined : this.camera.position.clone().sub(this.controls.target));
+    if ((this.autoCam || turned) && !this.playing) { this.camera.position.copy(this.goalPos); this.controls.target.copy(this.goalTarget); }
     this.redraw();
+    if (this.active) this.render(); // resizing wipes the canvas
   }
 }

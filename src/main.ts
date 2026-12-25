@@ -6,6 +6,7 @@ import '@fontsource/stix-two-text/greek-500-italic.css';
 import './style.css';
 import { calc } from './calc';
 import { clampVar, fmt, follows, meets, rightMath, symbolValues, type Choice, type Level, type Puzzle, type Vals, type Verdict } from './core';
+import { fitFor } from './fit';
 import { inLetters, leftSide, letter, letters, parse, render, speak } from './formula';
 import { LEVELS, levelById } from './levels';
 import { drawLinks, drawMap, stars } from './map';
@@ -22,7 +23,7 @@ const all = <T extends HTMLElement>(q: string) => [...panel.querySelectorAll<T>(
 
 let stage: Stage;
 let level: Level = LEVELS[0];
-let mode: Mode = 'tweak';
+let mode: Mode = 'solve';
 let puzzle: Puzzle = level.explore;
 let vals: Vals = {};
 let attempts = 0; // shots taken at this puzzle so far
@@ -54,8 +55,40 @@ function openLevel(id: string) {
   app.dataset.world = level.world;
   $('title').innerHTML = `${level.title} ${stars(level.stars)}`;
   stage.active = true;
+  fitScreen();
   stage.resize();
-  start('tweak');
+  start('solve');
+}
+
+const touch = () => matchMedia('(pointer: coarse)').matches;
+const typedIn = () => {
+  const el = document.activeElement;
+  return el instanceof HTMLInputElement && el.type !== 'range' && panel.contains(el) ? el : null;
+};
+
+/** Fit the play screen to what can actually be seen. A phone's keyboard covers the page without changing its size. */
+function fitScreen() {
+  const seen = window.visualViewport;
+  if (seen && seen.scale > 1.01) return; // zoomed in with two fingers: leave it alone
+  const w = seen?.width ?? innerWidth, h = seen?.height ?? innerHeight;
+  app.style.setProperty('--h', `${h}px`);
+  app.style.setProperty('--top', `${seen?.offsetTop ?? 0}px`);
+  const field = typedIn();
+  const { side, compact, typing } = fitFor(w, h, [screen.width, screen.height], !!field && touch());
+  app.toggleAttribute('data-side', side);
+  app.toggleAttribute('data-compact', compact);
+  app.toggleAttribute('data-typing', typing);
+  if (field && typing) reveal(field);
+}
+
+/** Scroll the panel just far enough to show something in it, clear of the buttons along the bottom. */
+function reveal(el: HTMLElement) {
+  if (!el.isConnected) return;
+  const box = panel.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const foot = $('actions');
+  const bottom = box.bottom - (getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight + 14 : 0) - 6; // 14 for the fade above them
+  if (r.bottom > bottom) panel.scrollTop += Math.min(r.bottom - bottom, r.top - box.top - 6);
+  else if (r.top < box.top) panel.scrollTop += r.top - box.top - 6;
 }
 
 /** Each way of playing gets its own numbers, so an answer found by dragging can't just be typed in. */
@@ -66,6 +99,7 @@ function start(as: Mode) {
   hints = 0;
   fired = false;
   busy = false;
+  panel.dataset.way = mode;
   if (mode === 'drag') puzzle = level.explore;
   else {
     const choices = level.pool.filter((p) => p !== lastPuzzle);
@@ -141,6 +175,7 @@ function drawPick() {
     <div class="note" id="note" role="status"></div>
     <div class="actions" id="actions"></div>`;
   bindModes();
+  panel.scrollTop = 0;
   note('Pick the formula first. Then you put the numbers in.');
   all<HTMLButtonElement>('[data-pick]').forEach((b) => {
     b.onclick = () => {
@@ -170,7 +205,8 @@ function drawPanel() {
     const again = mode === 'solve' && asked.has(k);
     asked.add(k);
     if (!canEdit(k) || again) return `<b class="${level.free.includes(k) ? `free ${axis}` : ''}" data-var="${k}"></b>`;
-    return `<input class="${level.vars[k].probe ? '' : 'free'} ${axis}" data-in="${k}" aria-label="${label}" inputmode="decimal" autocomplete="off" />`;
+    // The number pad on an iPhone has no minus sign, so boxes that can go below zero get the full keyboard.
+    return `<input class="${level.vars[k].probe ? '' : 'free'} ${axis}" data-in="${k}" aria-label="${label}" inputmode="${level.vars[k].min < 0 ? 'text' : 'decimal'}" enterkeyhint="go" autocomplete="off" />`;
   };
   const lines = level.lines
     .map((l) => {
@@ -207,6 +243,7 @@ function drawPanel() {
     const n = calc(sum.value);
     $('calc-out').textContent = n === null ? '' : `= ${fmt(n, 3)}`;
   };
+  panel.scrollTop = 0;
   readyActions();
   refresh();
   tip();
@@ -367,6 +404,7 @@ function note(text: string, kind = '', steps: string[] = []) {
   const el = $('note');
   el.className = `note ${kind}`;
   el.innerHTML = prose(text) + (steps.length ? `<ol>${steps.map((s) => `<li>${prose(s)}</li>`).join('')}</ol>` : '');
+  if (kind || steps.length) requestAnimationFrame(() => reveal(el));
 }
 
 function readyActions() {
@@ -389,6 +427,7 @@ function hint() {
 
 function lock(on: boolean) {
   busy = on;
+  if (on) typedIn()?.blur(); // puts a phone's keyboard away, so the run can be seen
   all<HTMLInputElement | HTMLButtonElement>('input, button').forEach((el) => (el.disabled = on));
 }
 
@@ -419,7 +458,7 @@ function finish(verdict: Verdict) {
   const drop = attempts === FULL_UNTIL ? ' From here on a hit earns half points.' : attempts === HALF_UNTIL ? ' From here on a hit earns the minimum, for as many attempts as you need.' : '';
   note(verdict.text + drop, 'miss', mode === 'solve' ? level.steps(puzzle).slice(0, hints) : []);
   readyActions();
-  if (mode === 'solve') panel.querySelector<HTMLInputElement>('[data-in]')?.select();
+  if (mode === 'solve' && !touch()) panel.querySelector<HTMLInputElement>('[data-in]')?.select();
 }
 
 /** Same puzzle again, keeping the numbers, to go for the bonus. */
@@ -475,6 +514,13 @@ async function boot() {
   };
   $('score').textContent = String(total());
   $('to-map').onclick = showMap;
+  addEventListener('resize', fitScreen);
+  visualViewport?.addEventListener('resize', fitScreen);
+  visualViewport?.addEventListener('scroll', fitScreen);
+  panel.addEventListener('focusin', fitScreen);
+  // Wait a moment, or the button being tapped would move from under the finger.
+  panel.addEventListener('focusout', () => setTimeout(fitScreen, 300));
+  fitScreen();
   new ResizeObserver(() => drawLinks(tree)).observe(tree);
   if (import.meta.env.DEV) Object.assign(window, { stage, LEVELS, setVals, game: () => ({ level: level.id, mode, puzzle, vals, busy }) });
   showMap();

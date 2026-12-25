@@ -53,6 +53,31 @@ export class ThreeKit implements Kit {
   begin() { this.pools.forEach((p) => (p.used = 0)); }
   end() { this.pools.forEach((p) => p.items.forEach((o, i) => (o.visible = i < p.used))); }
 
+  /** In a small picture, leave out the axis numbers that would land on top of another label. */
+  thin(camera: THREE.Camera, w: number, h: number) {
+    const taken: number[][] = [], ticks: THREE.Sprite[] = [];
+    const place = (s: THREE.Sprite) => {
+      const p = s.position.clone().project(camera);
+      const wide = s.userData.w - 8, high = s.userData.h * 0.7;
+      const x = ((p.x + 1) / 2) * w + (0.5 - s.center.x) * wide, y = ((1 - p.y) / 2) * h;
+      return [x - wide / 2, x + wide / 2, y - high / 2, y + high / 2];
+    };
+    for (const [key, pool] of this.pools) {
+      if (!key.startsWith('label ')) continue;
+      for (const s of pool.items.slice(0, pool.used) as THREE.Sprite[]) {
+        s.visible = true;
+        if (s.userData.tick) ticks.push(s);
+        else taken.push(place(s));
+      }
+    }
+    if (w >= 600) return;
+    for (const s of ticks) {
+      const a = place(s);
+      s.visible = !taken.some((b) => a[0] < b[1] + 3 && b[0] < a[1] + 3 && a[2] < b[3] && b[2] < a[3]);
+      if (s.visible) taken.push(a);
+    }
+  }
+
   /** Throw everything away, when the level or the colours change. */
   reset(pal: Palette) {
     this.pal = pal;
@@ -265,7 +290,7 @@ export class ThreeKit implements Kit {
     map.minFilter = THREE.LinearFilter;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, premultipliedAlpha: true, sizeAttenuation: false, depthTest: false, fog: false, transparent: true }));
     s.renderOrder = 10;
-    s.userData = { w: c.width / dpr, h: c.height / dpr };
+    s.userData = { w: c.width / dpr, h: c.height / dpr, tick: light && /^-?[\d.]+$/.test(text) };
     return s;
   }
 }
