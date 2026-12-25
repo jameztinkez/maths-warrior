@@ -4,9 +4,11 @@ import '@fontsource/stix-two-text/latin-500.css';
 import '@fontsource/stix-two-text/latin-500-italic.css';
 import '@fontsource/stix-two-text/greek-500-italic.css';
 import './style.css';
-import { inLetters, letter, parse, render } from './formula';
-import { LEVELS, clampVar, fmt, followsLine, levelById, symbolValues, type Choice, type Level, type Puzzle, type Vals, type Verdict } from './levels';
-import { drawLinks, drawMap } from './map';
+import { calc } from './calc';
+import { clampVar, fmt, follows, meets, rightMath, symbolValues, type Choice, type Level, type Puzzle, type Vals, type Verdict } from './core';
+import { inLetters, leftSide, letter, letters, parse, render, speak } from './formula';
+import { LEVELS, levelById } from './levels';
+import { drawLinks, drawMap, stars } from './map';
 import { FULL_UNTIL, HALF_UNTIL, LINE_BONUS, POINTS, award, bestFor, isOpen, pointsFor, share, total, type Mode } from './progress';
 import { Stage } from './stage';
 
@@ -31,9 +33,9 @@ let picked = false; // the formula question has been answered on this visit
 let lastPuzzle: Puzzle | null = null;
 const dragAttempts: Record<string, number> = {};
 
-/** Safe HTML for our own sentences, with v_x and v_y written properly. */
+/** Safe HTML for our own sentences, with letters like v_x written properly. */
 const prose = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\bv_[xy]\b/g, (m) => letter(m));
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(?<![\wΑ-ω])[A-Za-zΑ-ω]+_\w+/g, (m) => letter(m));
 
 // ---------------------------------------------------------------- screens
 
@@ -42,6 +44,7 @@ function showMap() {
   app.dataset.world = 'desk';
   stage.active = false;
   drawMap(tree, (id) => openLevel(id));
+  tree.querySelector<HTMLElement>(`[data-id="${level.id}"]`)?.scrollIntoView({ block: 'center' });
 }
 
 function openLevel(id: string) {
@@ -49,7 +52,7 @@ function openLevel(id: string) {
   picked = false;
   app.dataset.screen = 'play';
   app.dataset.world = level.world;
-  $('title').textContent = level.title;
+  $('title').innerHTML = `${level.title} ${stars(level.stars)}`;
   stage.active = true;
   stage.resize();
   start('tweak');
@@ -71,7 +74,7 @@ function start(as: Mode) {
   vals = mode === 'solve' ? { ...puzzle.given } : opening();
   const mission = mode === 'tweak' && level.openMission ? level.openMission(vals) : level.mission(vals);
   $('mission').textContent = mission.replace(/(\d) m\b/g, '$1\u00a0m');
-  stage.load(level, vals, { preview: mode !== 'solve', handle: mode === 'drag', ideal: mode === 'tweak' ? ideal() : undefined });
+  stage.load(level, vals, ideal(), { preview: mode !== 'solve', handle: mode === 'drag', bonus: mode === 'tweak' });
   drawPanel();
 }
 
@@ -82,7 +85,7 @@ const axisOf = (sym: string) => {
   const k = bySym(sym);
   return k ? level.vars[k].axis : level.lines.find((l) => l.sym === sym)?.axis ?? 'none';
 };
-const canEdit = (k: string) => mode === 'tweak' || (mode === 'solve' && level.free.includes(k));
+const canEdit = (k: string) => (mode === 'tweak' && !level.vars[k].fixed) || (mode === 'solve' && level.free.includes(k));
 
 /** The preferred line: the puzzle's own numbers with its own answer. */
 const ideal = (): Vals => ({ ...puzzle.given, ...puzzle.answer });
@@ -122,18 +125,19 @@ function symbols() {
 /** Solving starts with choosing the formula. A wrong pick explains itself and costs nothing. */
 function drawPick() {
   const { ask, right, wrong, extra = [] } = level.pick;
-  const choices: Choice[] = [right, ...wrong];
+  const best: Choice = { math: rightMath(level), why: right.why };
+  const choices = [best, ...wrong];
   for (let i = choices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [choices[i], choices[j]] = [choices[j], choices[i]];
   }
-  const used = choices.map((c) => c.math.join(' ')).join(' ').split(/[^A-Za-zλ_]+/);
+  const used = new Set(choices.flatMap((c) => c.math.flatMap((m) => [parse(m).left, ...letters(parse(m).right)])));
   panel.innerHTML = `
     <div class="formula pick" role="group" aria-labelledby="ask"><h3 id="ask">${ask}</h3>
       ${choices.map((c, i) => `<button data-pick="${i}">${c.math.map((m) => `<span class="maths">${inLetters(m)}</span>`).join('')}</button>`).join('')}
     </div>
     ${modesHtml()}
-    <div class="sliders">${keyHtml([...symbols(), ...extra].filter((s) => used.includes(s.sym)))}</div>
+    <div class="sliders">${keyHtml([...symbols(), ...extra].filter((s) => used.has(s.sym)))}</div>
     <div class="note" id="note" role="status"></div>
     <div class="actions" id="actions"></div>`;
   bindModes();
@@ -141,7 +145,7 @@ function drawPick() {
   all<HTMLButtonElement>('[data-pick]').forEach((b) => {
     b.onclick = () => {
       const choice = choices[Number(b.dataset.pick)];
-      if (choice === right) {
+      if (choice === best) {
         picked = true;
         drawPanel();
         note(`That's the one. ${right.why} Now work out the ${level.free.length > 1 ? 'yellow boxes' : 'yellow box'} and press Go.`);
@@ -153,6 +157,8 @@ function drawPick() {
     };
   });
 }
+
+const nameOf = (sym: string) => symbols().find((s) => s.sym === sym)?.label ?? sym;
 
 function drawPanel() {
   if (mode === 'solve' && !picked) return drawPick();
@@ -169,23 +175,23 @@ function drawPanel() {
   const lines = level.lines
     .map((l) => {
       const f = parse(l.math);
-      return `<div class="line"><div class="maths letters ${l.axis}" role="math" aria-label="${l.words}">${inLetters(l.math)}</div>
-        <div class="maths numbers"><span class="out ${l.axis}"><b data-out="${l.sym}"></b></span><span class="op">=</span>${render(f.right, slot, true)}</div></div>`;
+      return `<div class="line"><div class="maths letters ${l.axis}" role="math" aria-label="${speak(l.math, nameOf)}">${inLetters(l.math)}</div>
+        <div class="maths numbers"><span class="out ${l.axis}">${leftSide(f, `<b data-out="${l.sym}"></b>`)}</span><span class="op">=</span>${render(f.right, slot, true)}</div></div>`;
     })
     .join('');
   const tweak = mode === 'tweak';
-  const order = [...level.free, ...Object.keys(level.vars).filter((k) => !level.free.includes(k))];
+  const order = [...level.free, ...Object.keys(level.vars).filter((k) => !level.free.includes(k) && !level.vars[k].fixed)];
   const sliders = tweak
-    ? `<div class="sliders">${order.map((k) => {
+    ? `<div class="sliders${order.length > 4 ? ' many' : ''}">${order.map((k) => {
         const i = level.vars[k];
-        return `<label class="${i.axis} ${i.probe ? '' : 'main'}"><span>${letter(i.sym)} ${i.label} <small>${i.unit}</small></span><input type="range" data-slide="${k}" min="${i.min}" max="${i.max}" step="0.1" /></label>`;
+        return `<label class="${i.axis} ${i.probe ? '' : 'main'}"><span>${letter(i.sym)} ${i.label} <small>${i.unit}</small></span><input type="range" data-slide="${k}" min="${i.min}" max="${i.max}" step="${i.step ?? 0.1}" /></label>`;
       }).join('')}</div>`
-    : '';
+    : mode === 'solve' ? `<div class="sliders"><label class="calc"><span>Calculator</span><input id="calc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="try 36 / 4.5" /><output id="calc-out"></output></label></div>` : '';
   panel.innerHTML = `
     ${modesHtml()}
     <div class="formula">
       <div class="lines">${lines}</div>
-      ${keyHtml(tweak ? symbols().filter((s) => !bySym(s.sym)) : symbols())}
+      ${keyHtml(tweak ? symbols().filter((s) => !bySym(s.sym) || level.vars[bySym(s.sym)!].fixed) : symbols())}
       <p class="reading">${prose(level.reading)}</p>
     </div>
     ${sliders}
@@ -196,6 +202,11 @@ function drawPanel() {
     s.oninput = () => setVals({ [s.dataset.slide!]: Number(s.value) });
   });
   all<HTMLInputElement>('[data-in]').forEach(bindNumber);
+  const sum = panel.querySelector<HTMLInputElement>('#calc');
+  if (sum) sum.oninput = () => {
+    const n = calc(sum.value);
+    $('calc-out').textContent = n === null ? '' : `= ${fmt(n, 3)}`;
+  };
   readyActions();
   refresh();
   tip();
@@ -204,26 +215,38 @@ function drawPanel() {
 
 function tip() {
   if (mode === 'drag') note(level.dragTip);
-  else if (mode === 'tweak') note(`Change any number: type it, slide it, or drag it sideways. Hit the target your own way, or ${level.motion.kind === 'dash' ? 'match the yellow spots, one for each second,' : 'follow the yellow line'} for bonus points.`);
+  else if (mode === 'tweak') note(`Change any number: type it, slide it, or drag it sideways. Hit the target your own way, or ${level.spots ? 'match the yellow spots, one for each second,' : 'follow the yellow line'} for bonus points.`);
   else note(`Work out the ${level.free.length > 1 ? 'yellow boxes' : 'yellow box'}, then press Go. Take as many attempts as you like.`);
 }
+
+const rangeText = (k: string) => {
+  const { label, min, max } = level.vars[k];
+  return `${label[0].toUpperCase()}${label.slice(1)} can go from ${fmt(min)} to ${fmt(max)}.`;
+};
 
 /** A number inside the formula. While tweaking it can be typed, nudged with the arrow keys, or dragged sideways. */
 function bindNumber(f: HTMLInputElement) {
   const k = f.dataset.in!;
   if (mode === 'solve') {
-    f.oninput = () => { f.removeAttribute('aria-invalid'); fired = false; readInputs(); refresh(); };
+    f.oninput = () => {
+      f.removeAttribute('aria-invalid');
+      fired = false;
+      readInputs();
+      refresh();
+      stage.update({ ...puzzle.given });
+    };
     f.onkeydown = (e) => { if (e.key === 'Enter') go(); };
     return;
   }
   const info = level.vars[k];
+  const step = info.step ?? 0.1;
   const inRange = (n: number) => Number.isFinite(n) && n >= info.min && n <= info.max;
   f.oninput = () => {
     const n = Number(f.value.trim().replace(',', '.'));
     const good = f.value.trim() !== '' && inRange(n);
     f.toggleAttribute('aria-invalid', !good);
     if (good) setVals({ [k]: n });
-    else note(`${info.label[0].toUpperCase()}${info.label.slice(1)} can go from ${fmt(info.min)} to ${fmt(info.max)}.`);
+    else note(rangeText(k));
   };
   f.onblur = () => { f.removeAttribute('aria-invalid'); refresh(); };
   f.onkeydown = (e) => {
@@ -231,7 +254,7 @@ function bindNumber(f: HTMLInputElement) {
     const dir = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
     if (!dir) return;
     e.preventDefault();
-    setVals({ [k]: vals[k] + dir * (e.shiftKey ? 1 : 0.1) });
+    setVals({ [k]: vals[k] + dir * step * (e.shiftKey ? 10 : 1) });
     f.value = fmt(vals[k]);
   };
   f.onpointerdown = (down) => {
@@ -261,11 +284,13 @@ function bindNumber(f: HTMLInputElement) {
 function refresh() {
   const known = mode !== 'solve' || fired;
   const now = symbolValues(level, vals);
+  /** Small numbers get more places, so 0.04 doesn't show as 0. */
+  const show = (n: number) => fmt(n, Math.abs(n) < 1 ? 3 : Math.abs(n) < 10 ? 2 : 1);
   all('[data-var]').forEach((el) => {
     const n = vals[el.dataset.var!];
     el.textContent = n === undefined ? '?' : fmt(n);
   });
-  all('[data-res]').forEach((el) => (el.textContent = known ? fmt(now[el.dataset.res!], 1) : '?'));
+  all('[data-res]').forEach((el) => (el.textContent = known ? show(now[el.dataset.res!]) : '?'));
   if (mode === 'tweak') {
     all<HTMLInputElement>('[data-in]').forEach((f) => {
       const k = f.dataset.in!;
@@ -276,14 +301,14 @@ function refresh() {
   }
   for (const l of level.lines) {
     const goal = l.goal?.(vals);
-    const want = goal && `${goal.over ? 'over ' : ''}${fmt(goal.n)}`;
+    const want = goal && `${goal.over ? 'at least ' : goal.under ? 'at most ' : ''}${fmt(goal.n, 3)}`;
     const out = panel.querySelector<HTMLElement>(`[data-out="${l.sym}"]`)!;
     const row = out.closest('.numbers')!;
     row.querySelector('em')?.remove();
-    if (mode === 'solve') { out.textContent = want ?? (known ? fmt(now[l.sym], 1) : '?'); continue; }
-    out.textContent = fmt(now[l.sym], 1);
+    if (mode === 'solve') { out.textContent = want ?? (known ? show(now[l.sym]) : '?'); continue; }
+    out.textContent = show(now[l.sym]);
     if (!goal) continue;
-    const met = goal.over ? now[l.sym] > goal.n : Math.abs(now[l.sym] - goal.n) <= 1;
+    const met = meets(goal, now[l.sym]);
     const em = document.createElement('em');
     em.className = met ? 'met' : '';
     em.textContent = met ? '\u2713' : `need ${want}`;
@@ -298,7 +323,6 @@ function setVals(next: Vals) {
     if (!level.vars[k] || (mode === 'drag' && !level.free.includes(k))) continue;
     vals[k] = clampVar(level.vars[k], next[k]);
   }
-  stage.clearResult();
   stage.update(vals, mode === 'tweak');
   refresh();
   if (mode !== 'tweak') return;
@@ -309,8 +333,9 @@ function setVals(next: Vals) {
 function readInputs(): HTMLInputElement[] {
   const bad: HTMLInputElement[] = [];
   all<HTMLInputElement>('[data-in]').forEach((f) => {
-    const n = Number(f.value.trim().replace(',', '.'));
-    if (f.value.trim() && Number.isFinite(n) && n > 0 && n <= 60) vals[f.dataset.in!] = n;
+    const k = f.dataset.in!, info = level.vars[k];
+    const n = calc(f.value);
+    if (n !== null && n >= info.min - 1e-9 && n <= info.max + 1e-9) vals[k] = n;
     else { delete vals[f.dataset.in!]; bad.push(f); }
   });
   return bad;
@@ -374,7 +399,7 @@ function go() {
     if (bad.length) {
       bad.forEach((f) => f.setAttribute('aria-invalid', 'true'));
       bad[0].focus();
-      note('Type a number from 0 to 60 in each yellow box.', 'miss');
+      note(`Each yellow box needs a number, or a sum like 36 / 4.5. ${bad.map((f) => rangeText(f.dataset.in!)).join(' ')}`, 'miss');
       return;
     }
   }
@@ -383,7 +408,7 @@ function go() {
   if (mode === 'drag') dragAttempts[level.id] = attempts;
   lock(true);
   note('');
-  const verdict = level.motion.judge(vals);
+  const verdict = level.judge(vals);
   stage.play({ ...vals }, verdict, () => finish(verdict));
 }
 
@@ -403,7 +428,7 @@ function tryLine() {
 }
 
 function win(verdict: Verdict) {
-  const line = mode === 'tweak' && followsLine(level, vals, ideal());
+  const line = mode === 'tweak' && follows(level, vals, ideal());
   const points = pointsFor(mode, attempts, line);
   const gain = award(level.id, points);
   const lineText = mode !== 'tweak' ? '' : line ? 'Right along the yellow line too. ' : '';
@@ -411,7 +436,7 @@ function win(verdict: Verdict) {
   if (mode === 'solve') all<HTMLInputElement>('[data-in]').forEach((f) => (f.disabled = true));
   note(`${verdict.text} ${lineText}${gain ? `That's worth ${points} points. ` : ''}${level.why}`, 'hit');
 
-  const next = LEVELS.filter((l) => l.after === level.id && isOpen(l.after));
+  const next = LEVELS.filter((l) => (l.after === level.id || l.also?.includes(level.id)) && isOpen(l));
   const onward: Action[] =
     next.length === 1 ? [[`Next: ${next[0].title}`, () => openLevel(next[0].id)]]
     : next.length ? [['Choose your path', showMap]]
@@ -451,7 +476,7 @@ async function boot() {
   $('score').textContent = String(total());
   $('to-map').onclick = showMap;
   new ResizeObserver(() => drawLinks(tree)).observe(tree);
-  if (import.meta.env.DEV) Object.assign(window, { stage, game: () => ({ level: level.id, mode, puzzle, vals, busy }) });
+  if (import.meta.env.DEV) Object.assign(window, { stage, LEVELS, setVals, game: () => ({ level: level.id, mode, puzzle, vals, busy }) });
   showMap();
 }
 boot();

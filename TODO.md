@@ -1,6 +1,6 @@
 # To do
 
-Ideas for after the five-level prototype. Nothing here is started.
+Ticked levels are in the game.
 
 ## First: is the prototype any good?
 
@@ -24,32 +24,32 @@ the maths is.
 
 ### Motion (carries on from the first three levels)
 
-- [ ] ★ **Steady cruise:** arrive on time at a constant speed. `d = v t`
-- [ ] ★★ **Rolling start:** the car is already moving when it speeds up. `d = u t + ½ a t²`
-- [ ] ★★ **Emergency stop:** brake just before the edge of the desk. `v² = u² + 2 a d`
-- [ ] ★★★ **Aim by angle:** set a speed and an angle instead of two speeds. `vₓ = v cos θ`, `v_y = v sin θ`
-- [ ] ★★★ **Longest throw:** find the angle that goes furthest. `d = v² sin(2θ) ÷ g`
-- [ ] ★★★★ **Crosswind:** the wind pushes sideways, so aim off in 3D. `r = v t + ½ a t²`, with r, v and a as vectors
-- [ ] ★★★★★ **Thick air:** air slows the ball, so its speed fades. `v = v₀ e^(−k t)`
+- [x] ★ **Steady cruise:** arrive on time at a constant speed. `d = v t`
+- [x] ★★ **Rolling start:** the car is already moving when it speeds up. `d = u t + ½ a t²`
+- [x] ★★ **Emergency stop:** brake just before the edge of the desk. `v² = u² + 2 a d`
+- [x] ★★★ **Aim by angle:** set a speed and an angle instead of two speeds. `vₓ = v cos θ`, `v_y = v sin θ`
+- [x] ★★★ **Longest throw:** find the angle that goes furthest. `d = v² sin(2θ) ÷ g`
+- [x] ★★★★ **Crosswind:** the wind pushes sideways, so aim off in 3D. `r = v t + ½ a t²`, with r, v and a as vectors
+- [x] ★★★★★ **Thick air:** air slows the ball, so its speed fades. `v = v₀ e^(−k t)`
 
 ### Space
 
-- [ ] ★★ **Weigh the planet:** drop a ball and work out gravity from the fall. `g = 2 h ÷ t²`
-- [ ] ★★ **How gravity fades:** hover further and further out. `g = G M ÷ r²`
-- [ ] ★★★ **First orbit:** go fast enough to keep missing the ground. `v = √(G M ÷ r)`
-- [ ] ★★★ **Meet the station:** match how long two orbits take. `T² = 4π² r³ ÷ (G M)`
-- [ ] ★★★ **Escape:** leave and never fall back. `v = √(2 G M ÷ r)`
-- [ ] ★★★★ **Change orbit:** two burns to climb from one circle to another. `v² = G M (2 ÷ r − 1 ÷ a)`
-- [ ] ★★★★★ **Slingshot:** steal speed from a moving planet. At best, `v_out = v_in + 2 u`
+- [x] ★★ **Weigh the planet:** drop a ball and work out gravity from the fall. `g = 2 h ÷ t²`
+- [x] ★★ **How gravity fades:** hover further and further out. `g = G M ÷ r²`
+- [x] ★★★ **First orbit:** go fast enough to keep missing the ground. `v = √(G M ÷ r)`
+- [x] ★★★ **Meet the station:** match how long two orbits take. `T² = 4π² r³ ÷ (G M)`
+- [x] ★★★ **Escape:** leave and never fall back. `v = √(2 G M ÷ r)`
+- [x] ★★★★ **Change orbit:** two burns to climb from one circle to another. `v² = G M (2 ÷ r − 1 ÷ a)`
+- [x] ★★★★ **Slingshot:** steal speed from a moving planet. At best, `v_out = v_in + 2 u`
 
 ### Waves
 
-- [ ] ★★ **Beat the tide:** link speed, frequency and wavelength. `v = f λ`
-- [ ] ★★★ **Head start:** slide a wave along to begin in the right place. `z = A sin(360° x ÷ λ + φ)`
-- [ ] ★★★ **Corkscrew:** sine one way and cosine the other. `y = A cos θ`, `z = A sin θ`
-- [ ] ★★★ **Cancel it out:** add two waves to make a calm path. `z = A₁ sin(…) + A₂ sin(…)`
-- [ ] ★★★★ **Fading swing:** a wave that dies away. `z = A e^(−k x) sin(360° x ÷ λ)`
-- [ ] ★★★★★ **Build any shape:** stack sine waves into a square path. `z = sin x + ⅓ sin 3x + ⅕ sin 5x + …`
+- [x] ★★ **Beat the tide:** link speed, frequency and wavelength. `v = f λ`
+- [x] ★★★ **Head start:** slide a wave along to begin in the right place. `z = A sin(360° x ÷ λ + φ)`
+- [x] ★★★ **Corkscrew:** sine one way and cosine the other. `y = A cos θ`, `z = A sin θ`
+- [x] ★★★ **Cancel it out:** add two waves to make a calm path. `z = A₁ sin(…) + A₂ sin(…)`
+- [x] ★★★★ **Fading swing:** a wave that dies away. `z = A e^(−k x) sin(360° x ÷ λ)`
+- [x] ★★★★★ **Build any shape:** stack sine waves into a square path. `z = sin x + ⅓ sin 3x + ⅕ sin 5x + …`
 
 ### Chance (statistics and probability)
 

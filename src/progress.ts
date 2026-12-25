@@ -1,3 +1,4 @@
+import type { Level } from './core';
 import { LEVELS } from './levels';
 
 export type Mode = 'drag' | 'tweak' | 'solve';
@@ -25,7 +26,9 @@ const openAll = new URLSearchParams(location.search).has('all');
 
 export const bestFor = (id: string) => best[id] ?? 0;
 export const total = () => LEVELS.reduce((sum, l) => sum + bestFor(l.id), 0);
-export const isOpen = (after: string | null) => openAll || after === null || bestFor(after) > 0;
+/** The levels still to be done before this one opens. */
+export const waitsFor = (l: Level) => (openAll ? [] : [l.after, ...(l.also ?? [])].filter((id): id is string => !!id && !bestFor(id)));
+export const isOpen = (l: Level) => waitsFor(l).length === 0;
 
 /** Keep the best score for a level. Returns the points gained. */
 export function award(id: string, points: number): number {
