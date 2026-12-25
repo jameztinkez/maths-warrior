@@ -37,9 +37,10 @@ export function drawMap(tree: HTMLElement, open: (id: string) => void) {
   for (const b of BRANCHES) {
     const levels = LEVELS.filter((l) => l.branch === b.id);
     const done = levels.filter((l) => bestFor(l.id)).length;
+    const root = LEVELS.find((l) => l.id === levels[0].after);
     const box = document.createElement('section');
     box.className = `branch ${b.id === 'start' ? 'trunk' : ''}`;
-    box.innerHTML = `<h2>${b.title} <small>${done} of ${levels.length}</small></h2><p>${b.about}</p>`;
+    box.innerHTML = `<h2>${b.title} <small>${done} of ${levels.length}</small></h2><p>${b.about}${root ? ` <span class="from">Grows from ${root.title}.</span>` : ''}</p>`;
     const list = document.createElement('div');
     list.className = 'nodes';
     for (const l of levels) {
@@ -71,7 +72,11 @@ export function drawLinks(tree: HTMLElement) {
     const r = tree.querySelector(`[data-id="${id}"] svg`)!.getBoundingClientRect();
     return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
   };
-  svg.innerHTML = LEVELS.filter((l) => l.after && (l.branch === LEVELS.find((x) => x.id === l.after)!.branch || matchMedia('(min-width: 760px)').matches))
+  // Between branches, only the top row gets lines. Further down they would run behind other branches.
+  const topOf = (id: string) => tree.querySelector(`[data-id="${id}"]`)!.closest('.branch')!.getBoundingClientRect().top;
+  const first = Math.min(...[...tree.querySelectorAll('.branch:not(.trunk)')].map((b) => b.getBoundingClientRect().top));
+  const near = (l: Level) => l.branch === LEVELS.find((x) => x.id === l.after)!.branch || (matchMedia('(min-width: 760px)').matches && topOf(l.id) - first < 4);
+  svg.innerHTML = LEVELS.filter((l) => l.after && near(l))
     .map((l) => {
       const [x1, y1] = mid(l.after!), [x2, y2] = mid(l.id);
       const path = Math.abs(y1 - y2) < 4 || Math.abs(x1 - x2) < 4 ? `L${x2} ${y2}` : `C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`;

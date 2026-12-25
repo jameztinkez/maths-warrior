@@ -82,25 +82,25 @@ the maths is.
 
 ### Pure maths (solve the equation, then watch it drawn)
 
-- [ ] ★ **Undo it:** one step at a time. `3x + 4 = 19`
-- [ ] ★★ **Straight lines:** aim a laser through two gates. `y = m x + c`
-- [ ] ★★ **Where they cross:** two lines, one meeting point. Simultaneous equations
-- [ ] ★★ **Shortcut:** the distance straight through the air. `d = √(x² + y² + z²)`
-- [ ] ★★★ **Two ways to land:** `x = (−b ± √(b² − 4 a c)) ÷ (2 a)`
-- [ ] ★★★ **Growing fast:** doubling, and logs to undo it. `N = N₀ 2ᵗ`, so `t = log₂(N ÷ N₀)`
-- [ ] ★★★★ **How steep?** Leave the curve at the right angle. The derivative: `d/dx xⁿ = n xⁿ⁻¹`
-- [ ] ★★★★ **Highest point:** where the slope is zero. Solve `f′(x) = 0`
-- [ ] ★★★★ **Paint the area:** cover the space under a curve. `∫ xⁿ dx = xⁿ⁺¹ ÷ (n + 1) + c`, when n isn't −1
-- [ ] ★★★★ **Turn the ship:** rotate and stretch with a matrix. `x′ = x cos θ − y sin θ`, `y′ = x sin θ + y cos θ`
-- [ ] ★★★★★ **Spinning numbers:** turning is multiplying. `e^(iθ) = cos θ + i sin θ`
-- [ ] ★★★★★ **Follow the rule:** steer using only how things change. `dy/dt = −k y`
+- [x] ★ **Undo it:** one step at a time. `3x + 4 = 19`
+- [x] ★★ **Straight lines:** aim a laser through two gates. `y = m x + c`
+- [x] ★★ **Where they cross:** two lines, one meeting point. Simultaneous equations
+- [x] ★★ **Shortcut:** the distance straight through the air. `d = √(x² + y² + z²)`
+- [x] ★★★ **Two ways to land:** `x = (−b ± √(b² − 4 a c)) ÷ (2 a)`
+- [x] ★★★ **Growing fast:** doubling, and logs to undo it. `N = N₀ 2ᵗ`, so `t = log₂(N ÷ N₀)`
+- [x] ★★★★ **How steep?** Leave the curve at the right angle. The derivative: `d/dx xⁿ = n xⁿ⁻¹`
+- [x] ★★★★ **Highest point:** where the slope is zero. Solve `f′(x) = 0`
+- [x] ★★★★ **Paint the area:** cover the space under a curve. `∫ xⁿ dx = xⁿ⁺¹ ÷ (n + 1) + c`, when n isn't −1
+- [x] ★★★★ **Turn the ship:** rotate and stretch with a matrix. `x′ = x cos θ − y sin θ`, `y′ = x sin θ + y cos θ`
+- [x] ★★★★★ **Spinning numbers:** turning is multiplying. `e^(iθ) = cos θ + i sin θ`
+- [x] ★★★★★ **Follow the rule:** steer using only how things change. `dy/dt = −k y`
 
 ### Boss levels (mix the branches)
 
-- [ ] ★★★ **Fountain throw:** tank depth sets the speed, then land the jet. Flow and Motion
-- [ ] ★★★★ **Railgun:** charge up, release at the right moment and hit the target. Electricity and Motion
-- [ ] ★★★★ **Windy throws:** the wind is random, so choose the aim that wins most often. Chance and Motion
-- [ ] ★★★★★ **Moon landing:** orbit, burn, fall and touch down gently. Space, Motion and calculus
+- [x] ★★★ **Fountain throw:** tank depth sets the speed, then land the jet. Flow and Motion
+- [x] ★★★★ **Railgun:** charge up, release at the right moment and hit the target. Electricity and Motion
+- [x] ★★★★ **Windy throws:** the wind is random, so choose the aim that wins most often. Chance and Motion
+- [x] ★★★★★ **Moon landing:** orbit, burn, fall and touch down gently. Space, Motion and calculus
 
 ### Good ones to build first
 

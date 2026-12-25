@@ -40,7 +40,7 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.shadowMap.enabled = true;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.kit = new ThreeKit(() => canvas.parentElement!.clientHeight || 600);
+    this.kit = new ThreeKit(() => (canvas.parentElement!.clientHeight || 600) / this.tall);
 
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -65,7 +65,10 @@ export class Stage {
     canvas.addEventListener('pointerup', drop);
     canvas.addEventListener('pointercancel', drop);
 
-    new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
+    const watch = new ResizeObserver(() => this.resize());
+    watch.observe(canvas.parentElement!);
+    const words = canvas.parentElement!.querySelector('.mission');
+    if (words) watch.observe(words);
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -300,7 +303,8 @@ export class Stage {
       cam.updateMatrixWorld();
       const inside = corners.every((c) => {
         const q = c.clone().project(cam);
-        return Math.abs(q.x) < 0.95 && q.y > -0.95 && q.y < 0.84 && q.z < 1;
+        const y = (q.y + 1) * this.tall - 1; // -1 to 1 over the part below the words
+        return Math.abs(q.x) < 0.95 && y > -0.95 && y < 0.93 && q.z < 1;
       });
       if (inside) hi = d; else lo = d;
     }
@@ -327,12 +331,20 @@ export class Stage {
     return b;
   }
 
+  /** The height of the canvas, compared with the part of it below the mission. */
+  private tall = 1;
+
   resize() {
     const el = this.canvas.parentElement!;
     const w = el.clientWidth, h = el.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    // The mission is written across the top, so the picture is centred in what's left below it.
+    const words = el.querySelector<HTMLElement>('.mission');
+    const top = Math.min(h * 0.45, words ? words.offsetTop + words.offsetHeight : 0);
+    this.tall = h / (h - top);
+    this.camera.aspect = w / (h - top);
+    this.camera.setViewOffset(w, h - top, 0, -top, w, h);
     this.camera.updateProjectionMatrix();
     if (!this.level) return;
     this.fit(this.shown.clone());

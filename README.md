@@ -13,18 +13,25 @@ each worth more than the one before:
 Those are the points for a hit within 3 attempts. Within 10 it's half, and after that a quarter.
 There's no limit on attempts.
 
-This is a five-level prototype to find out whether the idea is fun.
+There are 61 levels in nine branches: a short start, then pure maths, motion, space, waves, chance,
+flow, electricity and four boss levels that mix them. They run from one formula with one number to find,
+up to calculus, spinning numbers and Bayes' rule.
 
 ```bash
 npm install
 npm run dev
 ```
 
-`npm test` checks that every puzzle can be solved. Add `?all` to the address to open every level.
+`npm test` checks every puzzle in every level: the answers win, wrong formulas and near misses lose,
+and the picture never gives the answer away. Add `?all` to the address to open every level.
+Pushing to `main` runs the tests and then publishes the game.
 
-- `src/levels.ts`: the puzzles, their formulas, hints and rules. New levels go here.
+- `src/levels/`: one file for each branch. A level is its formulas, puzzles, hints, rules and picture.
+- `src/core.ts`: what a level is made of.
+- `src/scenes.ts`: pieces of picture that levels share, such as graphs, planes and tanks.
 - `src/formula.ts`: turns one written formula into letters, numbers and an answer.
-- `src/stage.ts`: the 3D scene, dragging and playback.
+- `src/kit.ts` and `src/stage.ts`: the 3D drawing tools, dragging and playback.
 - `src/main.ts`: the formula panel, points and the three ways to play.
 - `src/map.ts`: the level tree.
+- `tools/play-all.js`: plays every level in a real browser.
 - `TODO.md`: ideas for later.
