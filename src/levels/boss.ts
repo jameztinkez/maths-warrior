@@ -280,8 +280,9 @@ const moon: Level = {
   tick: (v) => [v.d + 7, 8, 0],
   draw(k, v, s) {
     floorScale(k, 45, -4);
-    k.disc([v.d, 0.05, 0], 3.2, k.pal.pen, { opacity: 0.35 });
-    target(k, [v.d, 0, 0], `${fmt(v.d)} m`, 3);
+    // Wide enough for the legs, which reach 1.5 m each way, when the landing is within the 1 m allowed.
+    k.disc([v.d, 0.05, 0], 2.5, k.pal.pen, { opacity: 0.35 });
+    target(k, [v.d, 0, 0], `${fmt(v.d)} m`, 2.5);
     flag(k, v.d + 6, 'pad');
     for (const [x, r] of [[6, 2], [15, 1.2], [42, 2.4]]) k.ring([x, 0, 7], [0, 1, 0], r, 0.18, k.pal.soft);
     k.line([[v.d - 5, v.b, 0], [v.d + 5, v.b, 0]], k.pal.mark, 2.5, { dash: true });

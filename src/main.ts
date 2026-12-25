@@ -342,7 +342,8 @@ function refresh() {
     const out = panel.querySelector<HTMLElement>(`[data-out="${l.sym}"]`)!;
     const row = out.closest('.numbers')!;
     row.querySelector('em')?.remove();
-    if (mode === 'solve') { out.textContent = want ?? (known ? show(now[l.sym]) : '?'); continue; }
+    // While solving, the target stands on the left. After a shot it's what the numbers really give, so the line is always true.
+    if (!known) { out.textContent = want ?? '?'; continue; }
     out.textContent = show(now[l.sym]);
     if (!goal) continue;
     const met = meets(goal, now[l.sym]);

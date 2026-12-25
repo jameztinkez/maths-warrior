@@ -118,10 +118,12 @@ const lines: Level = {
   T: () => 2.5,
   curve: (v) => beam.plot((x) => lineAt(v, x), 0, leaves(v)),
   judge(v) {
+    const off1 = lineAt(v, v.x1) - v.y1, off2 = lineAt(v, v.x2) - v.y2;
+    const same = Math.abs(off1) > 0.4 && Math.abs(off1 - off2) < 0.05; // the slope is right and only the start is wrong
     for (const [x, y, name, t] of [[v.x1, v.y1, 'first', 1], [v.x2, v.y2, 'second', 2]] as const) {
       const got = lineAt(v, x);
       if (Math.abs(got - y) > 0.4) return {
-        ok: false, text: `At the ${name} ring the beam is at ${fmt(got, 1)}, but the ring is at ${fmt(y)}.${t === 2 ? ' The first ring was fine, so change the slope.' : ''}`,
+        ok: false, text: `At the ${name} ring the beam is at ${fmt(got, 1)}, but the ring is at ${fmt(y)}.${t === 2 ? ' The first ring was fine, so change the slope.' : same ? ` It misses the second ring by the same ${fmt(Math.abs(off1))}, so your slope is right. Change where it starts.` : ''}`,
         gap: { from: beam.at(x, got, 1.4), to: beam.at(x, y, 1.4), label: `${fmt(Math.abs(got - y))} too ${got < y ? 'low' : 'high'}` },
       };
     }
@@ -134,7 +136,7 @@ const lines: Level = {
     const share = part(s.t, 2.5), now = s.known ? share * leaves(v) : 0;
     for (const [x, y] of [[v.x1, v.y1], [v.x2, v.y2]]) {
       const lit = s.known && s.t !== null && now >= x && Math.abs(lineAt(v, x) - y) <= 0.4;
-      k.ring(beam.at(x, y, 1), [1, 0, 0], 0.85, 0.16, lit ? k.pal.y : k.pal.pen);
+      k.ring(beam.at(x, y, 1), [1, 0, 0], 0.6, 0.14, lit ? k.pal.y : k.pal.pen);
       k.label(`(${fmt(x)}, ${fmt(y)})`, add(beam.at(x, y, 1), [0, 1.7, 0]), k.pal.pen, 15);
     }
     if (!s.known) return;
@@ -656,8 +658,8 @@ const turnShip: Level = {
       return disk.at(x * c - y * q, x * q + y * c, front);
     };
     k.line(circle([0, 0, 0], 10 * size, 60).map(([x, , z]) => disk.at(x, z)), k.pal.soft, 1.5, { dash: true });
-    k.ball(disk.at(v.X, v.Y, 0.2), 0.7, k.pal.pen, { opacity: 0.5 });
-    k.ring(disk.at(v.X, v.Y, 0.2), [0, 0, 1], 1.1, 0.12, k.pal.pen);
+    k.ball(disk.at(v.X, v.Y, 0.2), 0.5, k.pal.pen, { opacity: 0.5 });
+    k.ring(disk.at(v.X, v.Y, 0.2), [0, 0, 1], 0.8, 0.12, k.pal.pen);
     ship(k, put(0, 0.15), k.pal.soft, 0.6);
     if (!s.known) return;
     ship(k, put(now, 0.5), k.pal.mark);
@@ -773,7 +775,7 @@ const rule: Level = {
   tick: () => [35, 18, 0],
   draw(k, v, s) {
     field.draw(k);
-    k.ring(field.at(v.t, v.Y, 0.7), [1, 0, 0], 0.95, 0.16, k.pal.pen);
+    k.ring(field.at(v.t, v.Y, 0.7), [1, 0, 0], 0.52, 0.13, k.pal.pen);
     k.label(`height ${fmt(v.Y)}`, add(field.at(v.t, v.Y, 0.7), [1.2, 1.7, 0]), k.pal.pen, 15);
     if (s.known) for (let i = 0; i < 9; i++) for (let j = 1; j < 8; j++) {
       const t = 0.7 + i * 1.35, y = j * 3, p = field.at(t, y, 0.05), up = (-v.k * y * 17 / 24) / (32 / 12), n = 1.5 / Math.hypot(1, up);

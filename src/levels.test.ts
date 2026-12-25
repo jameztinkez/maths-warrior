@@ -179,6 +179,28 @@ describe.each(LEVELS)('$id: $title', (level) => {
   });
 });
 
+it('a ring or bucket is no bigger than the miss it allows', () => {
+  // How far off a shot may be, in the units of the picture.
+  const allowed: Record<string, number> = { lines: 0.4 * (17 / 16), turn: 0.6 * (25 / 24), rule: 0.5 * (17 / 24), fountain: 0.8 };
+  for (const [id, off] of Object.entries(allowed)) {
+    const l = levelById(id);
+    const { kit, log } = recorder(l.world);
+    l.draw(kit, { ...l.explore.given, ...l.explore.answer }, { t: null, known: false });
+    const rings = log.filter((s) => s.startsWith('ring')).map((s) => JSON.parse(s.slice(4)) as [unknown, unknown, number, number]);
+    expect(rings.length, id).toBeGreaterThan(0);
+    for (const [, , r, tube] of rings) {
+      expect(r - tube, id).toBeGreaterThanOrEqual(off * 0.99);
+      expect(r - tube, id).toBeLessThan(off * 1.25);
+    }
+  }
+});
+
+it('a beam with the right slope and the wrong start says so', () => {
+  const l = levelById('lines'), v = { x1: 3, y1: 2.6, x2: 8, y2: 8.6, m: 1.2 };
+  expect(l.judge({ ...v, c: -1.6 })).toMatchObject({ ok: false, text: expect.stringContaining('your slope is right') });
+  expect(l.judge({ ...v, c: -1 }).ok).toBe(true);
+});
+
 it('every "over the books" puzzle has a low throw that reaches the circle but hits the books', () => {
   const l = levelById('wall');
   for (const p of [l.explore, ...l.pool]) {

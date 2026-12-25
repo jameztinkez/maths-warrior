@@ -31,6 +31,7 @@
       }
       await go();
       if (!$('#note').classList.contains('hit')) say('the answer did not win');
+      else if ($('.numbers em:not(.met)')) say('won, but a line still says what it needs');
       else if (mode === 'tweak' && !$('#note').textContent.includes('yellow line')) say('no line bonus');
       if ($('#panel').scrollHeight > $('#panel').clientHeight + 4) out.tall = [...(out.tall ?? []), `${l.id} ${mode} ${$('#panel').scrollHeight}`];
       out.done++;

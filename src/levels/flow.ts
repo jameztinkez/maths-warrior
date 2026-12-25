@@ -259,9 +259,9 @@ const fountain: Level = {
     drawJet(k, jet(v), DROP, v.g, s.known ? s.t : null, s.known ? v.h : 0);
     // The bucket stands where a jet of the right speed comes down.
     const x = v.v * fallTime(DROP, v.g);
-    k.rod([x, 0, 0], [x, 0.3, 0], 1.2, k.pal.pen);
-    k.ring([x, 1.6, 0], [0, 1, 0], 1.35, 0.14, k.pal.pen);
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.line([[x + 1.2 * Math.cos(a), 0.2, 1.2 * Math.sin(a)], [x + 1.35 * Math.cos(a), 1.6, 1.35 * Math.sin(a)]], k.pal.pen, 3); }
+    k.rod([x, 0, 0], [x, 0.3, 0], 0.8, k.pal.pen);
+    k.ring([x, 1.6, 0], [0, 1, 0], 0.95, 0.12, k.pal.pen);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.line([[x + 0.8 * Math.cos(a), 0.2, 0.8 * Math.sin(a)], [x + 0.95 * Math.cos(a), 1.6, 0.95 * Math.sin(a)]], k.pal.pen, 3); }
     k.label(`${fmt(v.v)} m/s lands here`, [x, 0, -4], k.pal.pen, 15);
     if (s.known) measure(k, [-7.8, DROP, -3.5], [-7.8, DROP + v.h, -3.5], 'h', k.pal.y, [0.45, 0, 0], [-1.2, 0, 0]);
   },
