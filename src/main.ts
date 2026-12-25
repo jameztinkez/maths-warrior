@@ -73,7 +73,7 @@ function start(as: Mode) {
   }
   vals = mode === 'solve' ? { ...puzzle.given } : opening();
   const mission = mode === 'tweak' && level.openMission ? level.openMission(vals) : level.mission(vals);
-  $('mission').textContent = mission.replace(/(\d) m\b/g, '$1\u00a0m');
+  $('mission').innerHTML = prose(mission.replace(/(\d) m\b/g, '$1\u00a0m'));
   stage.load(level, vals, ideal(), { preview: mode !== 'solve', handle: mode === 'drag', bonus: mode === 'tweak' });
   drawPanel();
 }

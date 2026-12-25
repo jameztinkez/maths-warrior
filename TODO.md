@@ -53,32 +53,32 @@ the maths is.
 
 ### Chance (statistics and probability)
 
-- [ ] ★ **Fair spinner:** pick the spinner most likely to win. `P = wins ÷ all outcomes`
-- [ ] ★ **Balance point:** move the target to the average landing spot. `mean = total ÷ how many`
-- [ ] ★★ **Two in a row:** chances multiply. `P(A and B) = P(A) × P(B)`, when one doesn't affect the other
-- [ ] ★★ **At least one:** how many throws until a hit is likely? `P = 1 − (1 − p)ⁿ`
-- [ ] ★★★ **Peg board:** drop hundreds of balls, predict a bin and watch the bell curve build. `P(k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`
-- [ ] ★★★ **Wide or narrow:** change the pegs to set the spread. `σ = √(n p (1 − p))`
-- [ ] ★★★★ **Change your mind:** a clue arrives, so update the odds. `P(A|B) = P(B|A) P(A) ÷ P(B)`
-- [ ] ★★★★★ **How sure are you?** Find the target from a few noisy throws. `mean ± 1.96 σ ÷ √n`
+- [x] ★ **Fair spinner:** pick the spinner most likely to win. `P = wins ÷ all outcomes`
+- [x] ★ **Balance point:** move the target to the average landing spot. `mean = total ÷ how many`
+- [x] ★★ **Two in a row:** chances multiply. `P(A and B) = P(A) × P(B)`, when one doesn't affect the other
+- [x] ★★ **At least one:** how many throws until a hit is likely? `P = 1 − (1 − p)ⁿ`
+- [x] ★★★ **Peg board:** drop hundreds of balls, predict a bin and watch the bell curve build. `P(k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`
+- [x] ★★★ **Wide or narrow:** change the pegs to set the spread. `σ = √(n p (1 − p))`
+- [x] ★★★★ **Change your mind:** a clue arrives, so update the odds. `P(A|B) = P(B|A) P(A) ÷ P(B)`
+- [x] ★★★★★ **How sure are you?** Find the target from a few noisy throws. `mean ± 1.96 σ ÷ √n`
 
 ### Flow
 
-- [ ] ★ **Fill the tank:** fill it to the line in time. `volume = flow × time`
-- [ ] ★★ **Under pressure:** how deep can the submarine go? `P = ρ g h`
-- [ ] ★★ **Squeeze:** narrow the pipe to speed the water up. `A₁ v₁ = A₂ v₂`
-- [ ] ★★★ **Fountain:** a hole in the tank makes a jet, then use the throw formulas. `v = √(2 g h)`
-- [ ] ★★★★ **Wing lift:** faster flow means lower pressure. `P + ½ ρ v² + ρ g h` stays the same
-- [ ] ★★★★ **Thin pipes:** halve the width and the flow drops 16 times. `Q = π r⁴ ΔP ÷ (8 μ L)`
+- [x] ★ **Fill the tank:** fill it to the line in time. `volume = flow × time`
+- [x] ★★ **Under pressure:** how deep can the submarine go? `P = ρ g h`
+- [x] ★★ **Squeeze:** narrow the pipe to speed the water up. `A₁ v₁ = A₂ v₂`
+- [x] ★★★ **Fountain:** a hole in the tank makes a jet, then use the throw formulas. `v = √(2 g h)`
+- [x] ★★★★ **Wing lift:** faster flow means lower pressure. `P + ½ ρ v² + ρ g h` stays the same
+- [x] ★★★★ **Thin pipes:** halve the width and the flow drops 16 times. `Q = π r⁴ ΔP ÷ (8 μ L)`
 
 ### Electricity
 
-- [ ] ★ **Light the bulb:** choose the voltage. `V = I R`
-- [ ] ★ **Don't blow the fuse:** keep the power safe. `P = I V`
-- [ ] ★★ **One path or two:** join resistors. `R = R₁ + R₂` and `1 ÷ R = 1 ÷ R₁ + 1 ÷ R₂`
-- [ ] ★★★ **Junctions:** solve a circuit with two loops. Currents in = currents out, and each loop adds to 0
-- [ ] ★★★★ **Charge up:** open the gate when the capacitor reaches the mark. `V = V₀ (1 − e^(−t ÷ (R C)))`
-- [ ] ★★★★★ **Tune the radio:** match the frequency. `f = 1 ÷ (2π √(L C))`
+- [x] ★ **Light the bulb:** choose the voltage. `V = I R`
+- [x] ★ **Don't blow the fuse:** keep the power safe. `P = I V`
+- [x] ★★ **One path or two:** join resistors. `R = R₁ + R₂` and `1 ÷ R = 1 ÷ R₁ + 1 ÷ R₂`
+- [x] ★★★ **Junctions:** solve a circuit with two loops. Currents in = currents out, and each loop adds to 0
+- [x] ★★★★ **Charge up:** open the gate when the capacitor reaches the mark. `V = V₀ (1 − e^(−t ÷ (R C)))`
+- [x] ★★★★★ **Tune the radio:** match the frequency. `f = 1 ÷ (2π √(L C))`
 
 ### Pure maths (solve the equation, then watch it drawn)
 
