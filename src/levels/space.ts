@@ -119,7 +119,7 @@ const weigh: Level = {
 // ---------------------------------------------------------------- gravity against distance
 
 const gAt = (v: Vals) => (v.G * v.M) / (v.r * v.r);
-const gGraph = new Graph({ x: [0, 50], y: [0, 12], xs: 'r', ys: 'g', xl: 'thousand km from the middle', yl: 'gravity in m/s²', h: 16, side: 8 });
+const gGraph = new Graph({ x: [0, 50], y: [0, 20], xs: 'r', ys: 'g', xl: 'thousand km from the middle', yl: 'gravity in m/s²', h: 16, side: 8 });
 const fade: Level = {
   id: 'fade', title: 'How gravity fades', branch: 'space', stars: 2, after: 'weigh', world: 'space', curveColour: 'y',
   free: ['r'],
@@ -147,7 +147,7 @@ const fade: Level = {
   },
   why: 'Light, sound and radio fade the same way. Anything that spreads out in all directions goes down with the square of the distance.',
   T: () => 2.5,
-  curve: (v) => gGraph.plot((r) => (v.G * v.M) / (r * r), 5, v.r),
+  curve: (v) => gGraph.plot((r) => (v.G * v.M) / (r * r), Math.min(v.r - 0.1, Math.max(4, Math.sqrt((v.G * v.M) / 21))), v.r),
   close: 0.6,
   judge: (v) => check(gAt(v), v.g, v.g * 0.06, {
     ok: `Hovering at ${fmt(v.r, 1)} thousand km.`,

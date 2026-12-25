@@ -507,7 +507,7 @@ const sure: Level = {
   },
   why: 'Opinion polls ask about 1,000 people because of this formula. That gets them to within about 3%, and asking 4,000 would only halve it.',
   T: () => 3,
-  curve: (v) => doubt.plot((n) => err(v, n), 1.5, v.n),
+  curve: (v) => doubt.plot((n) => err(v, n), Math.min(v.n - 0.5, Math.max(1, ((1.96 * v.σ) / 10.8) ** 2)), v.n),
   judge: (v) => check(err(v), v.E, v.E * 0.05, {
     ok: `Your guess is within ${fmt(err(v))} cm, 19 times out of 20.`,
     low: `That gets you within ${fmt(err(v))} cm. It works, but you measured more throws than you needed.`,
