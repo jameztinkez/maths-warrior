@@ -3,6 +3,7 @@ import { BOSS } from './boss';
 import { CHANCE } from './chance';
 import { ELECTRICITY } from './electricity';
 import { FLOW } from './flow';
+import { MACHINES } from './machines';
 import { MOTION, START } from './motion';
 import { PURE } from './pure';
 import { SPACE } from './space';
@@ -18,8 +19,9 @@ export const BRANCHES: Branch[] = [
   { id: 'chance', title: 'Chance', about: 'Luck, averages and being sure.' },
   { id: 'flow', title: 'Flow', about: 'Water, pressure and flight.' },
   { id: 'electricity', title: 'Electricity', about: 'Circuits, charge and radio.' },
+  { id: 'machines', title: 'Machines', about: 'Cranes, boats and engines that have to work.' },
   { id: 'boss', title: 'Boss levels', about: 'Everything you know, all at once.' },
 ];
 
-export const LEVELS: Level[] = [...START, ...PURE, ...MOTION, ...SPACE, ...WAVES, ...CHANCE, ...FLOW, ...ELECTRICITY, ...BOSS];
+export const LEVELS: Level[] = [...START, ...PURE, ...MOTION, ...SPACE, ...WAVES, ...CHANCE, ...FLOW, ...ELECTRICITY, ...MACHINES, ...BOSS];
 export const levelById = (id: string) => LEVELS.find((l) => l.id === id)!;

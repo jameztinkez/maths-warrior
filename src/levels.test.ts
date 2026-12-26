@@ -219,3 +219,23 @@ it('any numbers that draw the preferred line count, and a hit on another line do
   expect(follows(l, sameShape, ideal)).toBe(true);
   expect(follows(l, higher, ideal)).toBe(false);
 });
+
+it('the marble really makes it round the loop, and weak or wild shots fail for the right reason', () => {
+  const l = levelById('coaster');
+  for (const p of [l.explore, ...l.pool]) {
+    const v = { ...p.given, ...p.answer }, path = l.curve(v), end = path.at(-1)!;
+    expect(Math.max(...path.filter((q) => q[0] < 8).map((q) => q[1])), 'over the top of the loop').toBeGreaterThan(6);
+    expect(end[1], 'resting on the shelf').toBeCloseTo(1 + p.given.h + 0.45, 1);
+    expect(l.judge({ ...v, F: p.answer.F * 1.4 }).text).toContain('far end');
+    // Just enough for the bottom of the shelf's climb, but not for the top.
+    expect(l.judge({ ...v, F: (p.given.m * p.given.g * p.given.h * 0.5 + p.given.f * 40) / p.given.p }).text).toMatch(/rolled back|loop/);
+    // Every step of the ride is short, so the ball never jumps.
+    for (let i = 1; i < path.length; i++) expect(Math.hypot(...path[i].map((n, j) => n - path[i - 1][j]))).toBeLessThan(2.5);
+  }
+});
+
+it('an overloaded boat sinks, and a top-heavy one rolls over', () => {
+  const boat = levelById('cargo'), tall = levelById('stack');
+  expect(boat.judge({ ...boat.explore.given, m: 1200 }).text).toContain('sank');
+  expect(tall.judge({ ...tall.explore.given, h: 8 }).text).toContain('over she goes');
+});

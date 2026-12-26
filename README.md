@@ -13,8 +13,8 @@ formula fits. There are three ways to hit a target, and you can switch between t
 Those are the points for a hit within 3 attempts. Within 10 it's half, and after that a quarter.
 There's no limit on attempts.
 
-There are 61 levels in nine branches: a short start, then pure maths, motion, space, waves, chance,
-flow, electricity and four boss levels that mix them. They run from one formula with one number to find,
+There are 71 levels in ten branches: a short start, then pure maths, motion, space, waves, chance,
+flow, electricity, machines (cranes, boats and engines) and four boss levels that mix them. They run from one formula with one number to find,
 up to calculus, spinning numbers and Bayes' rule.
 
 ```bash

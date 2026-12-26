@@ -95,6 +95,35 @@ the maths is.
 - [x] ★★★★★ **Spinning numbers:** turning is multiplying. `e^(iθ) = cos θ + i sin θ`
 - [x] ★★★★★ **Follow the rule:** steer using only how things change. `dy/dt = −k y`
 
+### Machines (cranes, boats and engines)
+
+- [x] ★ **Balance the crane:** put the counterweight in the right place. `W = C c ÷ d`
+- [x] ★★ **Load the boat:** fill it to the painted line without sinking it. `d = (M + m) ÷ (ρ L w)`
+- [x] ★★ **Change gear:** trade speed for turning force. `n₂ = n₁ A ÷ B`, `T₂ = T₁ B ÷ A`
+- [x] ★★ **Push the piston:** how wide must it be? `F = P π b² ÷ 4`
+- [x] ★★★ **Marble coaster:** fire a ball bearing round a loop so it stops at the flag. `E = F p`, `D = (E − m g h) ÷ f`
+- [x] ★★★ **Reach out:** lower a crane's arm as far as it dares. `d = L cos θ`, `W = C c ÷ d`
+- [x] ★★★ **Squeeze the fuel:** the compression ratio. `r = (V + c) ÷ c`
+- [x] ★★★★ **Don't capsize:** stack cargo high without rolling over. `G = (M k + m h) ÷ (M + m)`, `K = d ÷ 2 + w² ÷ (12 d)`
+- [x] ★★★★ **Turn the crank:** round and round becomes up and down. `y = r cos θ + √(l² − (r sin θ)²)`
+- [x] ★★★★ **Build an engine:** choose the bore and stroke for the power you need. `P = p V n ÷ 120000`
+
+### Big systems (ideas for the next branch)
+
+Real things where several formulas pull against each other.
+
+- [ ] ★★ **Lorry on a bridge:** how much does each end carry as it drives across? `R = W x ÷ L`
+- [ ] ★★ **Warm house:** match the heater to the heat leaking out. `Q = U A ΔT`
+- [ ] ★★★ **Suspension bridge:** hang the cable in the right curve. `y = w x² ÷ (2 T)`
+- [ ] ★★★ **Wind farm:** size the blades to power a town. `P = ½ ρ A v³ C`
+- [ ] ★★★ **Banked bend:** tilt a race track so cars don't slide. `sin θ ÷ cos θ = v² ÷ (g r)`
+- [ ] ★★★ **Hold back the dam:** the push grows with the depth squared. `F = ½ ρ g w h²`
+- [ ] ★★★★ **Find me:** GPS works out where you are from the distance to each satellite. `d² = (x − a)² + (y − b)²`
+- [ ] ★★★★ **Earthquake tower:** keep a building's sway away from the shaking. `f = √(k ÷ m) ÷ (2π)`
+- [ ] ★★★★ **Stop the outbreak:** how many people need a vaccine? `p = 1 − 1 ÷ R`
+- [ ] ★★★★ **Rocket stages:** drop the empty tanks on the way up. `Δv = u ln(M ÷ m)`
+- [ ] ★★★★★ **Self-driving car:** steer back to the line without wobbling. `s = −a x − b v`
+
 ### Boss levels (mix the branches)
 
 - [x] ★★★ **Fountain throw:** tank depth sets the speed, then land the jet. Flow and Motion
